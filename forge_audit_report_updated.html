@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FORGE Audit Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #232526 0%, #414345 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .form-container {
+            padding: 40px;
+        }
+        
+        .section {
+            margin-bottom: 40px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .section:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.1);
+        }
+        
+        .section-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .section-header-content {
+            flex: 1;
+        }
+        
+        .section-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .edit-btn, .save-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        
+        .edit-btn:hover, .save-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .save-btn {
+            background: rgba(40, 167, 69, 0.8);
+            border-color: rgba(40, 167, 69, 0.8);
+            display: none;
+        }
+        
+        .save-btn:hover {
+            background: rgba(40, 167, 69, 1);
+        }
+        
+        .section-content.edit-mode {
+            border: 2px solid #28a745;
+            box-shadow: 0 0 10px rgba(40, 167, 69, 0.2);
+        }
+        
+        .section-header h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+        
+        .section-header .subheading {
+            font-style: italic;
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .toggle-icon {
+            font-size: 1.5rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .section-content {
+            padding: 25px;
+            display: block;
+        }
+        
+        .section-content.collapsed {
+            display: none;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        textarea, input[type="text"], input[type="date"], select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+        
+        textarea:focus, input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        
+        .finding-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .finding-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .finding-number {
+            background: #667eea;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .remove-finding {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color 0.3s ease;
+        }
+        
+        .remove-finding:hover {
+            background: #c82333;
+        }
+        
+        .add-finding {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .add-finding:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 150px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        
+        .example-box {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .example-box h4 {
+            margin-bottom: 10px;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .example-box p {
+            margin: 0;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #6c757d;
+        }
+        
+        .action-item-container {
+            background: #f1f3f4;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        
+        .action-items-header {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            padding: 12px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 8px 8px 0 0;
+            margin-bottom: 0;
+            transition: all 0.3s ease;
+        }
+        
+        .action-items-header:hover {
+            background: linear-gradient(135deg, #138496 0%, #0c6674 100%);
+        }
+        
+        .action-items-header h4 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        
+        .action-items-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .action-items-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .action-items-toggle.collapsed {
+            transform: rotate(90deg);
+        }
+        
+        .action-items-content {
+            background: #f8f9fa;
+            border-radius: 0 0 8px 8px;
+            padding: 15px;
+            border: 1px solid #dee2e6;
+            border-top: none;
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .action-items-content.collapsed {
+            display: none;
+        }
+        
+        .action-item-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        
+        .action-item-number {
+            background: #28a745;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .remove-action-item {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .add-action-item {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .add-action-item:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(23, 162, 184, 0.3);
+        }
+        
+        @media (max-width: 768px) {
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+        
+        .preview-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .preview-content {
+            background: white;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 40px;
+            border-radius: 10px;
+            position: relative;
+        }
+        
+        .close-preview {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .enhance-ai-button {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .enhance-ai-button:hover {
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+        }
+        
+        .field-with-ai {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .field-with-ai label {
+            margin-bottom: 0;
+            margin-right: auto;
+        }
+        
+        .ai-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1001;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .ai-modal-content {
+            background: white;
+            max-width: 1000px;
+            margin: 20px auto;
+            padding: 0;
+            border-radius: 12px;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            height: 80vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .ai-modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            border-bottom: 2px solid #e0e0e0;
+            background: #f8f9fa;
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .ai-modal-body {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .ai-left-panel {
+            width: 40%;
+            border-right: 2px solid #e0e0e0;
+            padding: 20px;
+            background: #f8f9fa;
+            overflow-y: auto;
+        }
+        
+        .ai-right-panel {
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .ai-input-section {
+            padding: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            background: white;
+        }
+        
+        .ai-output-section {
+            flex: 1;
+            padding: 20px;
+            background: #f8f9fa;
+            overflow-y: auto;
+        }
+        
+        .ai-section-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #dee2e6;
+            padding-bottom: 8px;
+        }
+        
+        .current-content {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 15px;
+            min-height: 150px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: inherit;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #666;
+        }
+        
+        .current-content.empty {
+            color: #999;
+            font-style: italic;
+        }
+        
+        .enhanced-content {
+            background: white;
+            border: 2px solid #28a745;
+            border-radius: 6px;
+            padding: 15px;
+            min-height: 150px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: #333;
+            display: none;
+        }
+        
+        .enhanced-content.show {
+            display: block;
+        }
+        
+        .ai-modal-footer {
+            padding: 20px 30px;
+            border-top: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 0 0 12px 12px;
+        }
+        
+        .ai-modal-header h3 {
+            margin: 0;
+            color: #333;
+            font-size: 1.4rem;
+        }
+        
+        .ai-close-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        
+        .ai-description {
+            color: #6c757d;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .quick-suggestions {
+            margin-bottom: 20px;
+        }
+        
+        .quick-suggestions h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .suggestion-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        .suggestion-btn {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .suggestion-btn:hover,
+        .suggestion-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .quick-suggestions {
+            margin-bottom: 20px;
+        }
+        
+        .quick-suggestions h4 {
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .suggestion-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        .suggestion-btn {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .suggestion-btn:hover,
+        .suggestion-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .enhancement-prompt {
+            margin-bottom: 20px;
+        }
+        
+        .enhancement-prompt label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .enhancement-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: inherit;
+            resize: vertical;
+        }
+        
+        .enhancement-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .ai-modal-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: flex-end;
+        }
+        
+        .ai-enhance-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .ai-cancel-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 FORGE Audit Report</h1>
+        </div>
+        
+        <div class="form-container">
+            <form id="auditForm">
+                <!-- Audit Name Section -->
+                <div class="section">
+                    <div class="section-header" onclick="toggleSection('auditname')">
+                        <div class="section-header-content">
+                            <h2>AUDIT NAME</h2>
+                            <div class="subheading">// Enter the name/title of the audit //</div>
+                        </div>
+                        <div class="section-buttons">
+                            <button type="button" class="edit-btn" onclick="toggleEdit('auditname', event)">Edit</button>
+                            <button type="button" class="save-btn" onclick="saveSection('auditname', event)">Save</button>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                    </div>
+                    <div class="section-content" id="auditname-content">
+                        <div class="form-group">
+                            <div class="field-with-ai">
+                                <label for="auditName">Audit Name</label>
+                                <button type="button" class="enhance-ai-button" onclick="openAIModal('auditName', 'Audit Name')">
+                                    ✨ Enhance with AI
+                                </button>
+                            </div>
+                            <input type="text" id="auditName" name="auditName" placeholder="Enter the audit name or title..." disabled>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Executive Summary Section -->
+                <div class="section">
+                    <div class="section-header" onclick="toggleSection('executive')">
+                        <div class="section-header-content">
+                            <h2>EXECUTIVE SUMMARY</h2>
+                            <div class="subheading">// Include reason for audit, high level scope, high level findings //</div>
+                        </div>
+                        <div class="section-buttons">
+                            <button type="button" class="edit-btn" onclick="toggleEdit('executive', event)">Edit</button>
+                            <button type="button" class="save-btn" onclick="saveSection('executive', event)">Save</button>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                    </div>
+                    <div class="section-content" id="executive-content">
+                        <div class="example-box">
+                            <h4>Example:</h4>
+                            <p>VP, FinOps Services requested an audit of Critical Vendor processes in 2025. This document summarizes CSI's findings, business owner's responses and actions items on the global audit performed on Critical Vendor Processes. CSI reviewed critical vendor processes, controls, and payments for the 12-month period ending 31-Dec-2025. Overall, CSI identified XX findings rated according to the methodology included in Appendix A (XX High, XX Medium) and XX improvement opportunities.</p>
+                        </div>
+                        <div class="form-group">
+                            <div class="field-with-ai">
+                                <label for="executiveSummary">Executive Summary</label>
+                                <button type="button" class="enhance-ai-button" onclick="openAIModal('executiveSummary', 'Executive Summary')">
+                                    ✨ Enhance with AI
+                                </button>
+                            </div>
+                            <textarea id="executiveSummary" name="executiveSummary" placeholder="Enter your executive summary here..." disabled></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Background Section -->
+                <div class="section">
+                    <div class="section-header" onclick="toggleSection('background')">
+                        <div class="section-header-content">
+                            <h2>BACKGROUND</h2>
+                            <div class="subheading">// Include context and background of the teams, process, systems //</div>
+                        </div>
+                        <div class="section-buttons">
+                            <button type="button" class="edit-btn" onclick="toggleEdit('background', event)">Edit</button>
+                            <button type="button" class="save-btn" onclick="saveSection('background', event)">Save</button>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                    </div>
+                    <div class="section-content" id="background-content">
+                        <div class="example-box">
+                            <h4>Example:</h4>
+                            <p>A critical vendor (CV) is defined as a vendor who, as a result of non/late payment, could impact Amazon by causing building and office space to be unsafe for use, increasing the risk of reputational damage to Amazon or non-negotiable penalties/fees. CVs include building and locker rentals (e.g., building rent, lease/locker rent, payment to landlords), telecom (e.g., internet, fixed lines), utility expenses (e.g., gas, electric, water, waste) and employee benefit payment (e.g., insurance, health care, meal passes, education reimbursement and relocation charges). The vendors providing these services have been flagged as critical based on the risk and penalty associated with the payment delay for their services offered at Amazon facilities worldwide. In 2022, $25BN was paid to Critical Vendors against 387,425 invoices. Invoice processing is spread across different support teams using tools such as Sequentra, Rivermine, Tango, & Creature, as well as CV Service Centers (SCs) globally, to ensure critical services are not impacted by late payments. The Global Critical Vendor Service Center (CV SC) team under FinOps Corp AP SC operates out of 3 service centers (India, China, and Costa Rica) that ensure on-time and accurate payments for critical vendors.</p>
+                        </div>
+                        <div class="form-group">
+                            <div class="field-with-ai">
+                                <label for="background">Background</label>
+                                <button type="button" class="enhance-ai-button" onclick="openAIModal('background', 'Background')">
+                                    ✨ Enhance with AI
+                                </button>
+                            </div>
+                            <textarea id="background" name="background" placeholder="Enter your background information here..." disabled></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Scope Section -->
+                <div class="section">
+                    <div class="section-header" onclick="toggleSection('scope')">
+                        <div class="section-header-content">
+                            <h2>SCOPE</h2>
+                            <div class="subheading">// Define what is included and excluded from the audit scope //</div>
+                        </div>
+                        <div class="section-buttons">
+                            <button type="button" class="edit-btn" onclick="toggleEdit('scope', event)">Edit</button>
+                            <button type="button" class="save-btn" onclick="saveSection('scope', event)">Save</button>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                    </div>
+                    <div class="section-content" id="scope-content">
+                        <div class="form-group">
+                            <div class="field-with-ai">
+                                <label for="scopeIncluded">Scope Included</label>
+                                <button type="button" class="enhance-ai-button" onclick="openAIModal('scopeIncluded', 'Scope Included')">
+                                    ✨ Enhance with AI
+                                </button>
+                            </div>
+                            <textarea id="scopeIncluded" name="scopeIncluded" placeholder="Enter what is included in the audit scope..." disabled></textarea>
+                        </div>
+                        <div class="form-group">
+                            <div class="field-with-ai">
+                                <label for="scopeExcluded">Scope Excluded</label>
+                                <button type="button" class="enhance-ai-button" onclick="openAIModal('scopeExcluded', 'Scope Excluded')">
+                                    ✨ Enhance with AI
+                                </button>
+                            </div>
+                            <textarea id="scopeExcluded" name="scopeExcluded" placeholder="Enter what is excluded from the audit scope..." disabled></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Findings and Action Items Section -->
+                <div class="section">
+                    <div class="section-header" onclick="toggleSection('findings')">
+                        <div class="section-header-content">
+                            <h2>FINDINGS AND ACTION ITEMS</h2>
+                            <div class="subheading">// Document audit findings with recommendations and action items //</div>
+                        </div>
+                        <div class="section-buttons">
+                            <button type="button" class="edit-btn" onclick="toggleEdit('findings', event)">Edit</button>
+                            <button type="button" class="save-btn" onclick="saveSection('findings', event)">Save</button>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                    </div>
+                    <div class="section-content" id="findings-content">
+                        <div id="findingsContainer">
+                            <!-- Findings will be dynamically added here -->
+                        </div>
+                        <button type="button" class="add-finding" onclick="addFinding()" disabled>+ Add Finding</button>
+                    </div>
+                </div>
+
+                <!-- Appendix Section -->
+                <div class="section">
+                    <div class="section-header" onclick="toggleSection('appendix')">
+                        <div class="section-header-content">
+                            <h2>APPENDIX</h2>
+                            <div class="subheading">// Additional supporting documentation and methodologies //</div>
+                        </div>
+                        <div class="section-buttons">
+                            <button type="button" class="edit-btn" onclick="toggleEdit('appendix', event)">Edit</button>
+                            <button type="button" class="save-btn" onclick="saveSection('appendix', event)">Save</button>
+                            <span class="toggle-icon">▼</span>
+                        </div>
+                    </div>
+                    <div class="section-content" id="appendix-content">
+                        <div class="form-group">
+                            <label for="appendix">Appendix</label>
+                            <textarea id="appendix" name="appendix" placeholder="Enter additional supporting documentation, methodologies, or references..." disabled></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="buttons">
+                    <button type="button" class="btn btn-secondary" onclick="clearForm()">Clear Form</button>
+                    <button type="button" class="btn btn-primary" onclick="previewReport()">Preview Report</button>
+                    <button type="button" class="btn btn-success" onclick="exportReport()">Export Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- AI Enhancement Modal -->
+    <div id="aiModal" class="ai-modal">
+        <div class="ai-modal-content">
+            <div class="ai-modal-header">
+                <h3>AI Enhancement</h3>
+                <button class="ai-close-btn" onclick="closeAIModal()">✕</button>
+            </div>
+            
+            <div class="ai-modal-body">
+                <!-- Left Panel - Current Content -->
+                <div class="ai-left-panel">
+                    <div class="ai-section-title">Current Content</div>
+                    <div class="current-content" id="currentContent">
+                        No content available
+                    </div>
+                </div>
+                
+                <!-- Right Panel -->
+                <div class="ai-right-panel">
+                    <!-- Input Section -->
+                    <div class="ai-input-section">
+                        <div class="ai-section-title">Enhancement Prompt</div>
+                        <div class="ai-description" style="margin-bottom: 15px; color: #6c757d;">
+                            Enter a prompt describing what you'd like to improve:
+                        </div>
+                        <textarea id="aiPromptText" class="enhancement-textarea" placeholder="Describe how you'd like to enhance this section..." style="height: 120px;"></textarea>
+                    </div>
+                    
+                    <!-- Output Section -->
+                    <div class="ai-output-section">
+                        <div class="ai-section-title">Enhanced Content</div>
+                        <div class="enhanced-content" id="enhancedContent">
+                            Enhanced content will appear here after processing...
+                        </div>
+                        <div id="enhancementPlaceholder" style="color: #999; font-style: italic; padding: 20px; text-align: center;">
+                            Click "Enhance Section" to generate improved content
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="ai-modal-footer">
+                <div class="ai-modal-buttons">
+                    <button class="ai-cancel-btn" onclick="closeAIModal()">Cancel</button>
+                    <button class="ai-enhance-btn" onclick="enhanceSection()">Enhance Section</button>
+                    <button class="ai-apply-btn" onclick="applyEnhancement()" style="display: none; background: #28a745; color: white; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; margin-left: 10px;">Apply Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="previewModal" class="preview-modal">
+        <div class="preview-content">
+            <button class="close-preview" onclick="closePreview()">✕</button>
+            <div id="previewContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let findingCounter = 0;
+        let currentFieldId = '';
+        let currentFieldName = '';
+
+        function openAIModal(fieldId, fieldName) {
+            currentFieldId = fieldId;
+            currentFieldName = fieldName;
+            
+            // Get current content of the field
+            const field = document.querySelector(`[name="${fieldId}"]`) || document.getElementById(fieldId);
+            const currentContent = field ? field.value : '';
+            
+            // Display current content in left panel
+            const currentContentDiv = document.getElementById('currentContent');
+            if (currentContent.trim()) {
+                currentContentDiv.textContent = currentContent;
+                currentContentDiv.classList.remove('empty');
+            } else {
+                currentContentDiv.textContent = `No content entered for ${fieldName}`;
+                currentContentDiv.classList.add('empty');
+            }
+            
+            // Set default prompt based on field type
+            let defaultPrompt = '';
+            if (currentContent) {
+                defaultPrompt = `Improve and enhance the following ${fieldName.toLowerCase()}: "${currentContent}"`;
+            } else {
+                defaultPrompt = `Help me write a ${fieldName.toLowerCase()} for an audit report`;
+            }
+            
+            document.getElementById('aiPromptText').value = defaultPrompt;
+            
+            // Reset enhancement section
+            document.getElementById('enhancedContent').classList.remove('show');
+            document.getElementById('enhancementPlaceholder').style.display = 'block';
+            document.querySelector('.ai-apply-btn').style.display = 'none';
+            
+            document.getElementById('aiModal').style.display = 'block';
+        }
+
+        function closeAIModal() {
+            document.getElementById('aiModal').style.display = 'none';
+            currentFieldId = '';
+            currentFieldName = '';
+        }
+
+        function enhanceSection() {
+            const prompt = document.getElementById('aiPromptText').value;
+            
+            if (!prompt.trim()) {
+                alert('Please enter an enhancement prompt');
+                return;
+            }
+            
+            // Simulate AI enhancement (in real implementation, this would call an AI API)
+            const field = document.querySelector(`[name="${currentFieldId}"]`) || document.getElementById(currentFieldId);
+            const currentContent = field ? field.value : '';
+            
+            // Simulate processing
+            const enhanceBtn = document.querySelector('.ai-enhance-btn');
+            const originalText = enhanceBtn.textContent;
+            enhanceBtn.textContent = 'Enhancing...';
+            enhanceBtn.disabled = true;
+            
+            // Hide placeholder and show enhanced content area
+            document.getElementById('enhancementPlaceholder').style.display = 'none';
+            
+            setTimeout(() => {
+                // This is a simulation - in real implementation, you would integrate with an AI service
+                let simulatedEnhancement;
+                
+                if (currentContent.trim()) {
+                    simulatedEnhancement = `Enhanced Version: ${currentContent}\n\n[AI has improved the clarity, structure, and professional tone of your content. The enhanced version includes better formatting, more precise language, and additional relevant details that strengthen the overall message while maintaining the original intent.]`;
+                } else {
+                    simulatedEnhancement = `[AI Generated Content]\n\nThis is a professionally crafted ${currentFieldName.toLowerCase()} generated based on your prompt: "${prompt}"\n\nThe content follows industry best practices for audit documentation and includes appropriate structure, terminology, and level of detail expected in professional audit reports.`;
+                }
+                
+                // Display enhanced content
+                const enhancedContentDiv = document.getElementById('enhancedContent');
+                enhancedContentDiv.textContent = simulatedEnhancement;
+                enhancedContentDiv.classList.add('show');
+                
+                // Show apply button
+                document.querySelector('.ai-apply-btn').style.display = 'inline-block';
+                
+                enhanceBtn.textContent = originalText;
+                enhanceBtn.disabled = false;
+            }, 2000);
+        }
+
+        function applyEnhancement() {
+            const enhancedContent = document.getElementById('enhancedContent').textContent;
+            const field = document.querySelector(`[name="${currentFieldId}"]`) || document.getElementById(currentFieldId);
+            
+            if (field && enhancedContent) {
+                field.value = enhancedContent;
+                closeAIModal();
+                
+                // Show success message
+                alert(`${currentFieldName} has been enhanced and applied!`);
+            }
+        }
+
+        function toggleSection(sectionId) {
+            // Only toggle if not clicking on Edit/Save buttons
+            if (event.target.classList.contains('edit-btn') || event.target.classList.contains('save-btn')) {
+                return;
+            }
+            
+            const content = document.getElementById(sectionId + '-content');
+            const icon = content.previousElementSibling.querySelector('.toggle-icon');
+            
+            if (content.classList.contains('collapsed')) {
+                content.classList.remove('collapsed');
+                icon.textContent = '▼';
+            } else {
+                content.classList.add('collapsed');
+                icon.textContent = '▶';
+            }
+        }
+
+        function toggleEdit(sectionId, event) {
+            event.stopPropagation();
+            
+            const content = document.getElementById(sectionId + '-content');
+            const editBtn = event.target;
+            const saveBtn = editBtn.nextElementSibling;
+            
+            // Enable all form elements in this section
+            const formElements = content.querySelectorAll('input, textarea, select, button');
+            formElements.forEach(element => {
+                if (!element.classList.contains('edit-btn') && !element.classList.contains('save-btn')) {
+                    element.disabled = false;
+                }
+            });
+            
+            // Update button visibility
+            editBtn.style.display = 'none';
+            saveBtn.style.display = 'block';
+            
+            // Add edit mode styling
+            content.classList.add('edit-mode');
+        }
+
+        function saveSection(sectionId, event) {
+            event.stopPropagation();
+            
+            const content = document.getElementById(sectionId + '-content');
+            const saveBtn = event.target;
+            const editBtn = saveBtn.previousElementSibling;
+            
+            // Disable all form elements in this section
+            const formElements = content.querySelectorAll('input, textarea, select, button');
+            formElements.forEach(element => {
+                if (!element.classList.contains('edit-btn') && !element.classList.contains('save-btn')) {
+                    element.disabled = true;
+                }
+            });
+            
+            // Update button visibility
+            saveBtn.style.display = 'none';
+            editBtn.style.display = 'block';
+            
+            // Remove edit mode styling
+            content.classList.remove('edit-mode');
+            
+            // Show save confirmation
+            const sectionName = content.previousElementSibling.querySelector('h2').textContent;
+            alert(`${sectionName} saved successfully!`);
+        }
+
+        function addFinding() {
+            findingCounter++;
+            const findingsContainer = document.getElementById('findingsContainer');
+            
+            const findingDiv = document.createElement('div');
+            findingDiv.className = 'finding-container';
+            findingDiv.innerHTML = `
+                <div class="finding-header">
+                    <span class="finding-number">Finding ${findingCounter}</span>
+                    <button type="button" class="remove-finding" onclick="removeFinding(this)">Remove</button>
+                </div>
+                <div class="form-group">
+                    <div class="field-with-ai">
+                        <label>Finding Short Name</label>
+                        <button type="button" class="enhance-ai-button" onclick="openAIModal('findingName${findingCounter}', 'Finding Short Name')">
+                            ✨ Enhance with AI
+                        </button>
+                    </div>
+                    <input type="text" name="findingName${findingCounter}" placeholder="Enter finding short name..." disabled>
+                </div>
+                <div class="form-group">
+                    <label>Risk Rating</label>
+                    <select name="findingRisk${findingCounter}" disabled>
+                        <option value="">Select Risk Rating</option>
+                        <option value="Critical">Critical</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <div class="field-with-ai">
+                        <label>Finding Description</label>
+                        <button type="button" class="enhance-ai-button" onclick="openAIModal('findingDescription${findingCounter}', 'Finding Description')">
+                            ✨ Enhance with AI
+                        </button>
+                    </div>
+                    <textarea name="findingDescription${findingCounter}" placeholder="Enter detailed finding description..." disabled></textarea>
+                </div>
+                <div class="form-group">
+                    <div class="field-with-ai">
+                        <label>Recommendation(s)</label>
+                        <button type="button" class="enhance-ai-button" onclick="openAIModal('findingRecommendation${findingCounter}', 'Recommendations')">
+                            ✨ Enhance with AI
+                        </button>
+                    </div>
+                    <textarea name="findingRecommendation${findingCounter}" placeholder="Enter recommendations..." disabled></textarea>
+                </div>
+                <div class="form-group">
+                    <div class="action-items-header" onclick="toggleActionItems(${findingCounter})">
+                        <h4>Action Items</h4>
+                        <div class="action-items-toggle" id="actionToggle${findingCounter}">▼</div>
+                    </div>
+                    <div class="action-items-content" id="actionItemsContent${findingCounter}">
+                        <div class="action-items-container" id="actionItems${findingCounter}">
+                            <!-- Action items will be added here -->
+                        </div>
+                    </div>
+                    <button type="button" class="add-action-item" onclick="addActionItem(${findingCounter})" disabled>+ Add Action Item</button>
+                </div>
+            `;
+            
+            findingsContainer.appendChild(findingDiv);
+            addActionItem(findingCounter); // Add initial action item
+        }
+
+        function addActionItem(findingNumber) {
+            const actionItemsContainer = document.getElementById(`actionItems${findingNumber}`);
+            const actionItemCount = actionItemsContainer.children.length + 1;
+            
+            const actionItemDiv = document.createElement('div');
+            actionItemDiv.className = 'action-item-container';
+            actionItemDiv.innerHTML = `
+                <div class="action-item-header">
+                    <span class="action-item-number">Action Item ${actionItemCount}</span>
+                    <button type="button" class="remove-action-item" onclick="removeActionItem(this, ${findingNumber})">Remove</button>
+                </div>
+                <div class="form-group">
+                    <div class="field-with-ai">
+                        <label>Action Item Short Name</label>
+                        <button type="button" class="enhance-ai-button" onclick="openAIModal('actionItemName${findingNumber}_${actionItemCount}', 'Action Item Short Name')">
+                            ✨ Enhance with AI
+                        </button>
+                    </div>
+                    <input type="text" name="actionItemName${findingNumber}_${actionItemCount}" placeholder="Enter action item short name..." disabled>
+                </div>
+                <div class="form-group">
+                    <div class="field-with-ai">
+                        <label>Action Item Description</label>
+                        <button type="button" class="enhance-ai-button" onclick="openAIModal('actionItem${findingNumber}_${actionItemCount}', 'Action Item Description')">
+                            ✨ Enhance with AI
+                        </button>
+                    </div>
+                    <textarea name="actionItem${findingNumber}_${actionItemCount}" placeholder="Enter action item description..." disabled></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" name="actionItemDueDate${findingNumber}_${actionItemCount}" disabled>
+                </div>
+                <div class="form-group">
+                    <label>Owner (L8+) Team</label>
+                    <input type="text" name="actionItemOwner${findingNumber}_${actionItemCount}" placeholder="Enter owner and team..." disabled>
+                </div>
+            `;
+            
+            actionItemsContainer.appendChild(actionItemDiv);
+        }
+
+        function toggleActionItems(findingNumber) {
+            const content = document.getElementById(`actionItemsContent${findingNumber}`);
+            const toggle = document.getElementById(`actionToggle${findingNumber}`);
+            
+            if (content.classList.contains('collapsed')) {
+                content.classList.remove('collapsed');
+                toggle.classList.remove('collapsed');
+                toggle.textContent = '▼';
+            } else {
+                content.classList.add('collapsed');
+                toggle.classList.add('collapsed');
+                toggle.textContent = '▶';
+            }
+        }
+
+        function removeActionItem(button, findingNumber) {
+            button.closest('.action-item-container').remove();
+            // Renumber remaining action items
+            const actionItemsContainer = document.getElementById(`actionItems${findingNumber}`);
+            const actionItems = actionItemsContainer.children;
+            for (let i = 0; i < actionItems.length; i++) {
+                const numberSpan = actionItems[i].querySelector('.action-item-number');
+                numberSpan.textContent = `Action Item ${i + 1}`;
+            }
+        }
+
+        function removeFinding(button) {
+            button.closest('.finding-container').remove();
+        }
+
+        function clearForm() {
+            if (confirm('Are you sure you want to clear all form data?')) {
+                document.getElementById('auditForm').reset();
+                document.getElementById('findingsContainer').innerHTML = '';
+                findingCounter = 0;
+            }
+        }
+
+        function previewReport() {
+            // Get audit name directly from the input element
+            const auditNameInput = document.getElementById('auditName') || document.querySelector('input[name="auditName"]');
+            const auditName = auditNameInput ? auditNameInput.value || '[Audit Name]' : '[Audit Name]';
+            
+            // Get all other form data directly from DOM elements
+            const executiveSummaryInput = document.getElementById('executiveSummary') || document.querySelector('textarea[name="executiveSummary"]');
+            const backgroundInput = document.getElementById('background') || document.querySelector('textarea[name="background"]');
+            const scopeIncludedInput = document.getElementById('scopeIncluded') || document.querySelector('textarea[name="scopeIncluded"]');
+            const scopeExcludedInput = document.getElementById('scopeExcluded') || document.querySelector('textarea[name="scopeExcluded"]');
+            const appendixInput = document.getElementById('appendix') || document.querySelector('textarea[name="appendix"]');
+            
+            const executiveSummary = executiveSummaryInput ? executiveSummaryInput.value || 'No executive summary provided.' : 'No executive summary provided.';
+            const background = backgroundInput ? backgroundInput.value || 'No background information provided.' : 'No background information provided.';
+            const scopeIncluded = scopeIncludedInput ? scopeIncludedInput.value || 'No scope inclusions specified.' : 'No scope inclusions specified.';
+            const scopeExcluded = scopeExcludedInput ? scopeExcludedInput.value || 'No scope exclusions specified.' : 'No scope exclusions specified.';
+            const appendix = appendixInput ? appendixInput.value : '';
+            
+            let previewHTML = `
+                <style>
+                    .preview-report {
+                        font-family: 'Calibri', Arial, sans-serif;
+                        line-height: 1.15;
+                        color: #000;
+                        max-width: 100%;
+                        margin: 0;
+                        padding: 0;
+                    }
+                    .preview-report h1 {
+                        font-size: 18px;
+                        font-weight: bold;
+                        text-align: left;
+                        margin-bottom: 20px;
+                        color: #000;
+                    }
+                    .preview-report h2 {
+                        font-size: 14px;
+                        font-weight: bold;
+                        margin-top: 20px;
+                        margin-bottom: 10px;
+                        color: #000;
+                        text-transform: uppercase;
+                    }
+                    .preview-report h3 {
+                        font-size: 12px;
+                        font-weight: bold;
+                        margin-top: 15px;
+                        margin-bottom: 8px;
+                        color: #000;
+                    }
+                    .preview-report p {
+                        margin-bottom: 10px;
+                        text-align: justify;
+                        font-size: 11px;
+                    }
+                    .preview-report .subheading {
+                        font-style: italic;
+                        color: #666;
+                        font-size: 10px;
+                        margin-bottom: 8px;
+                    }
+                    .findings-table {
+                        width: 100%;
+                        border-collapse: collapse;
+                        margin: 15px 0;
+                        font-size: 10px;
+                    }
+                    .findings-table th, .findings-table td {
+                        border: 1px solid #000;
+                        padding: 6px;
+                        vertical-align: top;
+                        text-align: left;
+                    }
+                    .findings-table th {
+                        background-color: #f0f0f0;
+                        font-weight: bold;
+                        text-align: center;
+                        font-size: 10px;
+                    }
+                    .finding-name {
+                        font-weight: bold;
+                        text-align: center;
+                        width: 15%;
+                    }
+                    .finding-content {
+                        width: 50%;
+                    }
+                    .action-items {
+                        width: 20%;
+                    }
+                    .due-date {
+                        width: 10%;
+                        text-align: center;
+                    }
+                    .owner {
+                        width: 15%;
+                        text-align: center;
+                    }
+                    .rating-high {
+                        color: #FF0000;
+                        font-weight: bold;
+                    }
+                    .rating-medium {
+                        color: #FF0000;
+                        font-weight: bold;
+                    }
+                    .rating-low {
+                        color: #FF0000;
+                        font-weight: bold;
+                    }
+                    .rating-critical {
+                        color: #FF0000;
+                        font-weight: bold;
+                    }
+                    .scope-list {
+                        margin-left: 15px;
+                    }
+                    .scope-list ol {
+                        margin: 8px 0;
+                    }
+                    .scope-list li {
+                        margin-bottom: 4px;
+                    }
+                    .finding-number {
+                        font-weight: bold;
+                    }
+                </style>
+                <div class="preview-report">
+                    <h1>${auditName}</h1>
+                    
+                    <h2>Executive Summary</h2>
+                    <div class="subheading"><em>// Include reason for audit, high level scope, high level findings //</em></div>
+                    <p>${executiveSummary}</p>
+                    
+                    <h2>Background</h2>
+                    <div class="subheading"><em>// Include context and background of the teams, process, systems //</em></div>
+                    <p>${background}</p>
+                    
+                    <h2>Scope</h2>
+                    <p>CSI gained an understanding of the audit processes, systems, and controls applicable to the review period.</p>
+                    
+                    <h3>CSI's scope included:</h3>
+                    <div class="scope-list">
+                        <p>${scopeIncluded}</p>
+                    </div>
+                    
+                    <h3>For this inspection, the following areas were out of scope:</h3>
+                    <div class="scope-list">
+                        <p>${scopeExcluded}</p>
+                    </div>
+                    
+                    <h2>Findings and Action Items</h2>
+                    <p>Findings and action items resulting from the inspection are detailed in the table below. Action items will be tracked in GRC.</p>
+                    
+                    <table class="findings-table">
+                        <thead>
+                            <tr>
+                                <th>Finding, Name, Rating, Ref</th>
+                                <th>Finding, Recommendation(s) & Business Owner Response</th>
+                                <th>Action Item(s)</th>
+                                <th>Due Date</th>
+                                <th>Owner (L8+) Team</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            const findings = document.querySelectorAll('.finding-container');
+            let findingNumber = 1;
+            
+            findings.forEach((finding) => {
+                // Get finding data directly from DOM elements with better selectors
+                const nameInput = finding.querySelector('input[name*="findingName"]');
+                const riskSelect = finding.querySelector('select[name*="findingRisk"]');
+                const descriptionTextarea = finding.querySelector('textarea[name*="findingDescription"]');
+                const recommendationTextarea = finding.querySelector('textarea[name*="findingRecommendation"]');
+                
+                const name = nameInput ? nameInput.value || `Finding ${findingNumber}` : `Finding ${findingNumber}`;
+                const risk = riskSelect ? riskSelect.value || 'Not Set' : 'Not Set';
+                const description = descriptionTextarea ? descriptionTextarea.value || 'No description provided' : 'No description provided';
+                const recommendation = recommendationTextarea ? recommendationTextarea.value || 'No recommendations provided' : 'No recommendations provided';
+                
+                let ratingClass = 'rating-medium';
+                switch(risk.toLowerCase()) {
+                    case 'critical': ratingClass = 'rating-critical'; break;
+                    case 'high': ratingClass = 'rating-high'; break;
+                    case 'medium': ratingClass = 'rating-medium'; break;
+                    case 'low': ratingClass = 'rating-low'; break;
+                }
+                
+                const actionItems = finding.querySelectorAll('.action-item-container');
+                let isFirstActionItem = true;
+                
+                if (actionItems.length === 0) {
+                    // No action items - create a single row
+                    previewHTML += `
+                        <tr>
+                            <td class="finding-name">
+                                <span class="finding-number">${String(findingNumber).padStart(2, '0')}</span><br><br>
+                                ${name}<br><br>
+                                <span class="${ratingClass}"><strong>${risk}</strong></span>
+                            </td>
+                            <td class="finding-content">
+                                <strong>${description}</strong><br><br>
+                                <strong>Recommendations</strong><br>
+                                ${recommendation}<br><br>
+                                <strong>Business Owner Response</strong><br>
+                                Response pending.
+                            </td>
+                            <td class="action-items">No action items specified</td>
+                            <td class="due-date">-</td>
+                            <td class="owner">Not assigned</td>
+                        </tr>
+                    `;
+                } else {
+                    actionItems.forEach((actionItem, actionIndex) => {
+                        // Get action item data directly from DOM elements
+                        const actionNameInput = actionItem.querySelector('input[name*="actionItemName"]');
+                        const actionDescriptionTextarea = actionItem.querySelector('textarea[name*="actionItem"]:not([name*="Name"])');
+                        const actionDueDateInput = actionItem.querySelector('input[type="date"]');
+                        const actionOwnerInput = actionItem.querySelector('input[name*="actionItemOwner"]');
+                        
+                        const actionName = actionNameInput ? actionNameInput.value || `Action Item ${actionIndex + 1}` : `Action Item ${actionIndex + 1}`;
+                        const actionDescription = actionDescriptionTextarea ? actionDescriptionTextarea.value || 'No description' : 'No description';
+                        const actionDueDate = actionDueDateInput ? actionDueDateInput.value || 'Not set' : 'Not set';
+                        const actionOwner = actionOwnerInput ? actionOwnerInput.value || 'Not assigned' : 'Not assigned';
+                        
+                        if (isFirstActionItem) {
+                            // First action item row includes finding details
+                            previewHTML += `
+                                <tr>
+                                    <td class="finding-name">
+                                        <span class="finding-number">${String(findingNumber).padStart(2, '0')}</span><br><br>
+                                        ${name}<br><br>
+                                        <span class="${ratingClass}"><strong>${risk}</strong></span>
+                                    </td>
+                                    <td class="finding-content">
+                                        <strong>${description}</strong><br><br>
+                                        <strong>Recommendations</strong><br>
+                                        ${recommendation}<br><br>
+                                        <strong>Business Owner Response</strong><br>
+                                        We agree with the finding.
+                                    </td>
+                                    <td class="action-items">
+                                        ${findingNumber}.${actionIndex + 1}. ${actionName}<br>
+                                        ${actionDescription}
+                                    </td>
+                                    <td class="due-date">${actionDueDate !== 'Not set' ? actionDueDate : 'MM/DD/YY'}</td>
+                                    <td class="owner">${actionOwner}</td>
+                                </tr>
+                            `;
+                            isFirstActionItem = false;
+                        } else {
+                            // Subsequent action item rows
+                            previewHTML += `
+                                <tr>
+                                    <td class="finding-name"></td>
+                                    <td class="finding-content"></td>
+                                    <td class="action-items">
+                                        ${findingNumber}.${actionIndex + 1}. ${actionName}<br>
+                                        ${actionDescription}
+                                    </td>
+                                    <td class="due-date">${actionDueDate !== 'Not set' ? actionDueDate : 'MM/DD/YY'}</td>
+                                    <td class="owner">${actionOwner}</td>
+                                </tr>
+                            `;
+                        }
+                    });
+                }
+                findingNumber++;
+            });
+            
+            previewHTML += `
+                        </tbody>
+                    </table>
+                    
+                    <h2>Appendix A -- Rating</h2>
+                    <p>Findings are rated based on the table below.</p>
+                    
+                    <table class="findings-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">Rating</th>
+                                <th style="width: 80%;">Description</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>High (H)</strong></td>
+                                <td><strong>Significant</strong> impact and/or <strong>high</strong> likelihood of significant impact to occur OR <strong>High</strong> impact and/or <strong>significant</strong> likelihood of high impact to occur.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Medium (M)</strong></td>
+                                <td><strong>High</strong> impact potential but <strong>moderate</strong> likelihood to occur OR <strong>Medium</strong> impact and/or <strong>low</strong> likelihood of medium impact to occur.</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Low (L)</strong></td>
+                                <td>Identified <strong>improvement opportunity</strong>.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <p><em>*The importance rating is similar to Internal Audit's approach and based on the facts and circumstances of the individual item/event under inspection, impact (quantitative/qualitative) and likelihood that the event will occur (e.g. control failure).</em></p>
+                    
+                    ${appendix ? `
+                        <h2>Appendix B -- Additional Information</h2>
+                        <p>${appendix}</p>
+                    ` : ''}
+                </div>
+            `;
+            
+            document.getElementById('previewContent').innerHTML = previewHTML;
+            document.getElementById('previewModal').style.display = 'block';
+        }
+
+        function closePreview() {
+            document.getElementById('previewModal').style.display = 'none';
+        }
+
+        function exportReport() {
+            const formData = new FormData(document.getElementById('auditForm'));
+            const reportData = {};
+            
+            // Collect all form data
+            for (let [key, value] of formData.entries()) {
+                reportData[key] = value;
+            }
+            
+            // Create downloadable JSON file
+            const dataStr = JSON.stringify(reportData, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `forge_audit_report_${new Date().toISOString().split('T')[0]}.json`;
+            link.click();
+            
+            alert('Report exported successfully!');
+        }
+
+        // Initialize with one finding
+        document.addEventListener('DOMContentLoaded', function() {
+            addFinding();
+        });
+    </script>
+</body>
+</html>

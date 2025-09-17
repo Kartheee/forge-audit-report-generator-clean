@@ -1,0 +1,8 @@
+node_modules
+.env
+*.bak
+*.backup
+*.fixed
+*.orig
+*.original
+*.tmp
