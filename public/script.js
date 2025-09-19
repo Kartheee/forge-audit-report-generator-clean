@@ -529,7 +529,6 @@ function previewReport() {
     addLine('EXECUTIVE SUMMARY', true);
     
     // Line 4: Comment
-    addLine('// Include reason for audit, high level scope, high level findings //', false, true);
     
     // Lines 5+: Executive Summary Content (dynamic)
     const execSummaryLines = executiveSummary.split('\n');
@@ -544,7 +543,6 @@ function previewReport() {
     addLine('BACKGROUND', true);
     
     // Background comment
-    addLine('// Include context and background of the teams, process, systems //', false, true);
     
     // Background content (dynamic)
     const backgroundLines = background.split('\n');
